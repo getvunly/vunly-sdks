@@ -101,6 +101,8 @@ export interface UsageResult {
 export type BatchStatus =
   | "accepted"
   | "duplicate"
+  /** This `id` was already used, on the single-event route, for a different customer, meter or quantity. Not recorded; use a new `id`. */
+  | "idempotency_conflict"
   | "insufficient_credits"
   | "too_late"
   | "meter_not_found"
@@ -162,7 +164,7 @@ export interface BatcherOptions {
 /** A buffer in front of `usage.recordBatch`. Create it with `client.usage.batcher()`; call `close()` before the process ends. */
 export interface UsageBatcher {
   /**
-   * Queues one event and resolves with its FINAL outcome once it has been sent: `accepted`, `duplicate`, `insufficient_credits`,
+   * Queues one event and resolves with its FINAL outcome once it has been sent: `accepted`, `duplicate`, `idempotency_conflict`, `insufficient_credits`,
    * `too_late`, `meter_not_found`, `plan_limit_reached`, `error`, or `unavailable` when it could not be recorded after
    * `maxAttempts` sends (it is then not recorded and is safe to send again later with the same `id`). It does not reject for a
    * per-event outcome. It rejects when the event is invalid (`InvalidRequest`, nothing queued), the batcher is closed or full
@@ -195,6 +197,8 @@ export type ErrorCode =
   | "meter_not_found"
   | "idempotency_conflict"
   | "subscription_exists"
+  /** This customer's credits are spent on the batch route; the single-event debit is refused (409), `details.alternative` names it. */
+  | "customer_on_batch_route"
   | "insufficient_credits"
   | "rate_limited"
   /** The plan's monthly volume is used up: not retryable until `details.resetsAt` or a higher plan (402). */
@@ -513,7 +517,10 @@ export interface ReconciliationItem {
   resolvedAt: string | null;
 }
 
-/** What the usage widget renders: one customer's balance, plan and usage this period. */
+/**
+ * One customer's balance, plan and usage this period (customer-token read).
+ * @internal Not part of the public API in 0.2.0 (stripped from the published declarations).
+ */
 export interface CustomerUsage {
   customer: { id: string; externalId?: string };
   plan: { key: string; name: string } | null;
@@ -521,7 +528,7 @@ export interface CustomerUsage {
   periodEnd: string | null;
   balance: { credits: number; granted: number; consumed: number };
   meters: { meter: string; quantity: number; credits: number; events: number }[];
-  /** Whether the widget shows the vendor mark: decided by the project's contracted plan, not by you. */
+  /** Whether the vendor mark is shown: decided by the project's contracted plan, not by you. */
   brand: boolean;
 }
 
@@ -529,6 +536,7 @@ export interface CustomerUsage {
  * Read one customer's usage with a customer token (`customerTokens.create`). Safe in a browser: the token reads this
  * customer's balance and nothing else, and expires. Throws `AuthError` when the token is invalid or expired (ask
  * your server for a new one).
+ * @internal Not part of the public API in 0.2.0 (stripped from the published declarations).
  */
 export async function getCustomerUsage(options: {
   baseUrl: string;
@@ -715,8 +723,9 @@ export interface Client {
     customers(input?: Pick<ExportOptions, "limit" | "cursor">): Promise<CsvExport>;
   };
   /**
-   * Customer-scoped read tokens for embedded widgets (the key needs balance:read). Call `create` from your SERVER;
-   * give the token to the browser, which reads it with `getCustomerUsage`. Never put an API key in a browser.
+   * Customer-scoped read tokens (the key needs balance:read). Call `create` from your SERVER; give the token to the browser,
+   * which reads it with `getCustomerUsage`. Never put an API key in a browser.
+   * @internal Not part of the public API in 0.2.0 (stripped from the published declarations).
    */
   customerTokens: {
     /** `customer` is the Vunly id or your own id. `ttlSeconds` is 30 to 3600 (default 900). */

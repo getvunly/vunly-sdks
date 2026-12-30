@@ -7,7 +7,7 @@ namespace Vunly\Models;
 use Vunly\Secret;
 
 /**
- * A short-lived read token for ONE customer, for the usage widget in a browser. It is shown once; a browser may hold it,
+ * A short-lived read token for ONE customer. It is shown once; a browser may hold it,
  * never an API key. Printing, dumping, serializing or JSON-encoding the object shows only its id: read the value with
  * `$token->token->reveal()` at the one place that hands it to the browser.
  */

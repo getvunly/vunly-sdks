@@ -3,7 +3,7 @@ package com.vunly;
 import java.time.Instant;
 
 /**
- * A short-lived read token for ONE customer, for the usage widget in a browser. It is shown once; a browser may hold
+ * A short-lived read token for ONE customer. It is shown once; a browser may hold
  * it, never an API key. {@link #toString()} does not print the token.
  */
 public record CustomerToken(String id, String token, String customerId, Instant expiresAt) {

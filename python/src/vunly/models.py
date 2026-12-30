@@ -102,8 +102,8 @@ class BatchEvent:
 
 @dataclass(frozen=True)
 class BatchEventResult:
-    """What happened to one event of a batch. ``status`` is one of ``accepted``, ``duplicate``, ``insufficient_credits``,
-    ``too_late``, ``meter_not_found``, ``plan_limit_reached``, ``error`` and ``unavailable`` (NOT recorded: safe to send again
+    """What happened to one event of a batch. ``status`` is one of ``accepted``, ``duplicate``, ``idempotency_conflict``,
+    ``insufficient_credits``, ``too_late``, ``meter_not_found``, ``plan_limit_reached``, ``error`` and ``unavailable`` (NOT recorded: safe to send again
     with the same ``id``)."""
 
     id: str

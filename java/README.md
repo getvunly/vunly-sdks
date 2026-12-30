@@ -79,7 +79,7 @@ A complete Spring Boot application is in [`examples/spring-boot`](examples/sprin
 | `credits().grant(id, customer, credits[, reason])`      | Sandbox top-up, once per `id`                                  |
 | `credits().ledger / ledgerAll`                          | A customer's ledger, a page or lazily                          |
 | `plans().upsertMeter / upsertPlan / subscribe / cancel` | Define a meter and a plan, put a customer on it, end it        |
-| `customerTokens().create(customer[, ttl]) / revoke(id)` | A read-only token for one customer's widget, 30 s to 1 hour    |
+| `customerTokens().create(customer[, ttl]) / revoke(id)` | A read-only token for one customer, 30 s to 1 hour             |
 | `planUsage()`                                           | The project's plan and this month's usage (limits unconfirmed) |
 | `Webhooks.verify(payload, header, secrets)`             | Check a webhook delivery against the raw body and the secret   |
 
@@ -141,5 +141,5 @@ Status: **Implemented**. These are the limitations recorded for this SDK. A limi
 
 - With -Djdk.httpclient.HttpClient.log=headers or =all the JDK client prints the Authorization header, including the key (not with =requests). Do not enable those logging levels.
 - Calls block the calling thread; there is no async API.
-- Webhook endpoint management, the delivery log, recipes, activity, exports, credit packs and billing calls (diagnostics and reconciliation) are available through the REST API; this SDK does not wrap them. Changing a plan, cancelling a pending plan change, reading a customer's own usage with a customer token and the credits usage summary are not wrapped either.
+- Webhook endpoint management, the delivery log, recipes, activity, exports, credit packs and billing calls (diagnostics and reconciliation) are available through the REST API; this SDK does not wrap them. Changing a plan, cancelling a pending plan change and the credits usage summary are not wrapped either.
 - Run on Linux only; Windows and macOS were not run. JDKs 22 to 24 and 26 were not run.

@@ -191,7 +191,7 @@ def test_the_key_never_appears_in_repr_or_errors() -> None:
     with pytest.raises(AuthError) as e:
         c.customers.upsert("acme")
     assert KEY not in str(e.value) and KEY not in repr(e.value)
-    tok = vunly.CustomerToken("cut_1", "vct_secretvalue", "cus_1", "2026-01-01T00:00:00Z")
+    tok = vunly.models.CustomerToken("cut_1", "vct_secretvalue", "cus_1", "2026-01-01T00:00:00Z")
     assert "vct_secretvalue" not in repr(tok)
 
 

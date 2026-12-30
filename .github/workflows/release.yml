@@ -1,0 +1,183 @@
+name: Release
+
+# Builds the TypeScript package (@vunly/sdk) and the Python package (vunly) from this repository, checks them, and, only on a
+# manual run with a typed confirmation and after a reviewer approves the protected `release` environment, publishes the SAME files
+# that were built and checked to npm and PyPI with trusted publishing (OIDC): no registry token exists anywhere in this workflow
+# or in the repository settings.
+#
+#   - Pull request and manual run with mode `dry-run` (the default): job `build` only. It uses no secret, has no environment and
+#     no `id-token`, and contacts no registry with credentials. It builds both packages, runs the tests, `twine check` and
+#     `npm publish --dry-run`, prints the sha256 of every file and uploads the files as a workflow artifact.
+#   - Manual run with mode `publish`: the same build, then `publish-npm`, then `publish-pypi`. Each is bound to the `release`
+#     environment (required reviewers, deployments limited to `main`) and runs only when `confirm` is exactly
+#     `publish <version>` for the version both packages carry. The publish jobs download the artifact built in `build`, check it
+#     against SHA256SUMS and upload those files; nothing is rebuilt between the check and the upload.
+#   - npm: `npm publish --provenance` with a trusted publisher configured for this repository, this workflow file and the
+#     `release` environment. PyPI: `pypa/gh-action-pypi-publish` with a trusted publisher on the same three fields; PyPI
+#     attestations are on.
+#
+# Actions are pinned to a full commit SHA with the tag in a comment (the SHAs of checkout, setup-node and setup-python are those of
+# ci.yml). To update one, read the tag again and replace both the SHA and the comment. RELEASING.md describes the steps.
+
+on:
+  pull_request:
+    paths:
+      - "typescript/**"
+      - "python/**"
+      - ".github/workflows/release.yml"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "dry-run builds and checks only (default). publish also publishes, after the confirmation below and a reviewer's approval."
+        type: choice
+        options: [dry-run, publish]
+        default: dry-run
+      confirm:
+        description: "Only for mode publish: type exactly `publish <version>` (for example `publish 0.2.0`), the version both packages carry."
+        type: string
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build and dry-run (no secret)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      prerelease: ${{ steps.version.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Read the versions (both packages carry the same one)
+        id: version
+        run: |
+          ts="$(node -p "require('./typescript/package.json').version")"
+          py="$(python -c "import tomllib; print(tomllib.load(open('python/pyproject.toml','rb'))['project']['version'])")"
+          [ "$ts" = "$py" ] || { echo "::error::typescript is $ts and python is $py: a release carries one version"; exit 1; }
+          case "$ts" in
+            *-*) pre=true ;;
+            *) pre=false ;;
+          esac
+          echo "version=$ts" >> "$GITHUB_OUTPUT"
+          echo "prerelease=$pre" >> "$GITHUB_OUTPUT"
+          echo "Version: $ts (prerelease: $pre)"
+      - name: TypeScript, test and pack
+        working-directory: typescript
+        run: |
+          npm install --ignore-scripts --no-audit --no-fund
+          npm run typecheck
+          npm test
+          node scripts/pack-public.mjs "$RUNNER_TEMP/dist-npm"
+      - name: Python, test and build
+        working-directory: python
+        run: |
+          python -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet "build==1.6.1" "twine==7.0.0"
+          SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)" "$RUNNER_TEMP/venv/bin/python" -m build --outdir "$RUNNER_TEMP/dist-py"
+          "$RUNNER_TEMP/venv/bin/python" -m twine check "$RUNNER_TEMP/dist-py"/*
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet -e ".[test]"
+          "$RUNNER_TEMP/venv/bin/python" -m pytest
+      - name: Collect the files and their sha256
+        run: |
+          mkdir dist
+          cp "$RUNNER_TEMP"/dist-npm/vunly-sdk-*.tgz "$RUNNER_TEMP"/dist-py/* dist/
+          (cd dist && sha256sum -- * > SHA256SUMS && cat SHA256SUMS)
+          [ "$(ls dist | wc -l)" = "4" ] || { echo "::error::expected 3 files and SHA256SUMS, found: $(ls dist | tr '\n' ' ')"; exit 1; }
+          {
+            echo "### Files built (nothing published in this job)"
+            echo '```'
+            cat dist/SHA256SUMS
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: npm publish --dry-run (no credential, nothing is uploaded)
+        run: |
+          env -u NODE_AUTH_TOKEN npm publish "dist/vunly-sdk-${{ steps.version.outputs.version }}.tgz" --dry-run --access public
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: release-files
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
+
+  publish-npm:
+    name: Publish @vunly/sdk to npm (trusted publishing)
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'publish' && inputs.confirm == format('publish {0}', needs.build.outputs.version) && github.ref == 'refs/heads/main' && github.repository == 'getvunly/vunly-sdks'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: release-files
+          path: dist
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "22"
+          registry-url: "https://registry.npmjs.org"
+      - name: Check the files are the ones that were built
+        working-directory: dist
+        run: sha256sum --check SHA256SUMS
+      - name: Publish with provenance
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+          PRERELEASE: ${{ needs.build.outputs.prerelease }}
+        run: |
+          # Trusted publishing needs npm 11.5.1 or later; the version is pinned.
+          npm install --global "npm@11.5.1"
+          npm --version
+          tag=latest
+          [ "$PRERELEASE" = "true" ] && tag=next
+          # No NODE_AUTH_TOKEN: the registry trusts this repository, this workflow file and the `release` environment.
+          unset NODE_AUTH_TOKEN
+          npm publish "dist/vunly-sdk-${VERSION}.tgz" --access public --provenance --tag "$tag"
+
+  publish-pypi:
+    name: Publish vunly to PyPI (trusted publishing)
+    needs: [build, publish-npm]
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'publish' && inputs.confirm == format('publish {0}', needs.build.outputs.version) && github.ref == 'refs/heads/main' && github.repository == 'getvunly/vunly-sdks'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: release-files
+          path: dist
+      - name: Check the files are the ones that were built
+        working-directory: dist
+        run: sha256sum --check SHA256SUMS
+      - name: Keep only the wheel and the source distribution
+        run: |
+          mkdir python-dist
+          cp dist/vunly-*.whl dist/vunly-*.tar.gz python-dist/
+          ls -l python-dist
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: python-dist
+          attestations: true

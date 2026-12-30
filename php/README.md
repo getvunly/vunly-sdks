@@ -88,7 +88,7 @@ try {
 | `credits->grant($id, $customer, $credits, $reason)`            | Sandbox top-up, once per `id`                                        |
 | `credits->ledger() / allLedger()`                              | A customer's ledger, a page or lazily                                |
 | `plans->upsertMeter() / upsertPlan() / subscribe() / cancel()` | Define a meter and a plan, put a customer on it, end it              |
-| `customerTokens->create($customer, $ttlSeconds) / revoke($id)` | A read-only token for one customer's widget, 30 seconds to 1 hour    |
+| `customerTokens->create($customer, $ttlSeconds) / revoke($id)` | A read-only token for one customer, 30 seconds to 1 hour             |
 | `planUsage()`                                                  | The project's plan and this month's usage (limits are unconfirmed)   |
 | `Webhooks::verify($rawBody, $signatureHeader, $secrets)`       | Check a webhook delivery against the raw body and the signing secret |
 
@@ -185,5 +185,5 @@ Status: **Implemented**. These are the limitations recorded for this SDK. A limi
 
 - The Composer name `vunly/vunly` is a placeholder and is not on Packagist; use it from a local checkout with a path repository.
 - Calls are synchronous; a wait for Retry-After blocks the PHP process. In a long-running worker such as Octane, the middleware's customer resolver is shared by the whole process.
-- Webhook endpoint management, the delivery log, recipes, activity, exports, credit packs and billing calls (diagnostics and reconciliation) are available through the REST API; this SDK does not wrap them. Changing a plan, cancelling a pending plan change, reading a customer's own usage with a customer token and the credits usage summary are not wrapped either.
+- Webhook endpoint management, the delivery log, recipes, activity, exports, credit packs and billing calls (diagnostics and reconciliation) are available through the REST API; this SDK does not wrap them. Changing a plan, cancelling a pending plan change and the credits usage summary are not wrapped either.
 - Run on Linux only; Windows and macOS were not run.

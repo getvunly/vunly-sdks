@@ -123,7 +123,7 @@ Every call is `async`, ends in `Async` and takes an optional `CancellationToken`
 | `Credits.GrantAsync(id, customer, credits[, reason])`                     | Sandbox top-up, once per `id`                                      |
 | `Credits.GetLedgerAsync / GetLedgerAllAsync`                              | A customer's ledger, a page or lazily                              |
 | `Plans.UpsertMeterAsync / UpsertPlanAsync / SubscribeAsync / CancelAsync` | Define a meter and a plan, put a customer on it, end it            |
-| `CustomerTokens.CreateAsync(customer[, ttl]) / RevokeAsync(id)`           | A read-only token for one customer's widget, 30 s to 1 hour        |
+| `CustomerTokens.CreateAsync(customer[, ttl]) / RevokeAsync(id)`           | A read-only token for one customer, 30 s to 1 hour                 |
 | `GetPlanUsageAsync()`                                                     | The project's plan and this month's usage (limits unconfirmed)     |
 | `Webhooks.Verify(payload, header, secrets)`                               | Check a webhook delivery against the raw body and the secret       |
 
@@ -184,5 +184,5 @@ Status: **Implemented**. These are the limitations recorded for this SDK. A limi
 
 - .NET 8 reaches the end of Microsoft's support on 2026-11-10; .NET 10 is supported until 2028-11-14.
 - The package ids are placeholders and are not reserved on nuget.org; install from the local folder procedure in the README, never a bare `dotnet add package`.
-- Webhook endpoint management, the delivery log, recipes, activity, exports, credit packs and billing calls (diagnostics and reconciliation) are available through the REST API; this SDK does not wrap them. Changing a plan, cancelling a pending plan change, reading a customer's own usage with a customer token and the credits usage summary are not wrapped either.
+- Webhook endpoint management, the delivery log, recipes, activity, exports, credit packs and billing calls (diagnostics and reconciliation) are available through the REST API; this SDK does not wrap them. Changing a plan, cancelling a pending plan change and the credits usage summary are not wrapped either.
 - Run on Linux only; Windows and macOS were not run. Native AOT publishing was not tested and the package is not signed.

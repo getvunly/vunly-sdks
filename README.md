@@ -2,7 +2,7 @@
 
 Client libraries for the Vunly API, one per language: TypeScript, Python, Go, Java, .NET, Rust, PHP and Ruby. This repository holds only the SDKs, their tests and the shared conformance material they need.
 
-Vunly is usage billing for AI, agents and APIs. Check a customer before the work runs, record the usage once, and show the balance. Each SDK covers the same calls: customers, credits, usage, entitlements, plans, customer tokens and webhook verification.
+Vunly is usage billing for AI, agents and APIs. Check a customer before the work runs, record the usage once, and show the balance. Each SDK covers the same calls: customers, credits, usage, entitlements, plans and webhook verification.
 
 Each SDK is written for the Vunly sandbox API. No real payments are made.
 

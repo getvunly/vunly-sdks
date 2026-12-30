@@ -157,7 +157,7 @@ module Vunly
     end
   end
 
-  # A short-lived read token for ONE customer, for the usage widget in a browser. The API shows it once. A browser may
+  # A short-lived read token for ONE customer. The API shows it once. A browser may
   # hold it, never an API key.
   #
   # The token is a secret: +inspect+, +to_s+, +pp+, +to_h+, +to_json+, +as_json+ and +Marshal.dump+ never include it.

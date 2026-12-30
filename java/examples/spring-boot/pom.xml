@@ -20,6 +20,8 @@
   <properties>
     <java.version>17</java.version>
     <vunly.version>0.1.0</vunly.version>
+    <!-- GHSA-hjgg-fgrg-v37h (Tomcat RewriteValve) is fixed in 11.0.29; the Spring Boot 4.1.2 BOM brings 11.0.27. Drop this line when the parent's own Tomcat is at or above it. -->
+    <tomcat.version>11.0.29</tomcat.version>
   </properties>
 
   <dependencies>

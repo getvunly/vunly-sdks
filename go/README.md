@@ -98,7 +98,7 @@ func main() {
 | `Credits.Grant(ctx, GrantParams)`                   | Sandbox top-up, once per `ID`                                                                                          |
 | `Credits.Ledger / AllLedger`                        | A customer's ledger, a page or lazily (needs the `ledger:read` scope, which the onboarding wizard's key does not have) |
 | `Plans.UpsertMeter / UpsertPlan / Subscribe/Cancel` | Define a meter and a plan, put a customer on it, end it                                                                |
-| `CustomerTokens.Create / Revoke`                    | A read-only token for one customer's widget, 30 seconds to 1 hour                                                      |
+| `CustomerTokens.Create / Revoke`                    | A read-only token for one customer, 30 seconds to 1 hour                                                               |
 | `PlanUsage(ctx)`                                    | The project's plan and this month's usage (limits are unconfirmed)                                                     |
 | `VerifyWebhook(payload, header, secrets)`           | Check a webhook delivery against the raw body and the signing secret                                                   |
 
@@ -154,5 +154,5 @@ go test ./...
 
 Status: **Beta**. These are the limitations recorded for this SDK. A limitation does not mean the SDK is withdrawn; read it before you use the SDK.
 
-- Webhook endpoint management, the delivery log, recipes, activity, exports, credit packs and billing calls (diagnostics and reconciliation) are available through the REST API; this SDK does not wrap them. Changing a plan, cancelling a pending plan change, reading a customer's own usage with a customer token and the credits usage summary are not wrapped either. There is no command line tool.
+- Webhook endpoint management, the delivery log, recipes, activity, exports, credit packs and billing calls (diagnostics and reconciliation) are available through the REST API; this SDK does not wrap them. Changing a plan, cancelling a pending plan change and the credits usage summary are not wrapped either. There is no command line tool.
 - Run on Linux only; Windows and macOS were not run.

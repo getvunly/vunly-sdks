@@ -1,6 +1,6 @@
 {
   "id": "plan-usage",
-  "title": "The plan and this month's usage can be read; the included volume and retention are flagged unconfirmed, never a guarantee",
+  "title": "The plan and this month's usage can be read; the included volume and retention carry a confirmed flag",
   "setup": [],
   "steps": [
     {
@@ -16,10 +16,10 @@
       }
     },
     {
-      "name": "the limits are inside unconfirmedLimits and say they are not confirmed",
+      "name": "the limits are inside unconfirmedLimits and say whether they are confirmed",
       "op": "plan.usage",
       "input": {},
-      "expect": { "ok": { "unconfirmedLimits": { "confirmed": false, "note": "$string" } } }
+      "expect": { "ok": { "unconfirmedLimits": { "confirmed": true, "note": "$string" } } }
     },
     {
       "name": "a key without plans:read cannot read it",

@@ -447,7 +447,14 @@ public class HardeningTests
     {
         var body = AmplifyingBody(what, size);
         using var s = new TestServer(ctx => RawJson(ctx, 200, body));
-        using var v = s.Client();
+        // One attempt with room to finish: this test is about memory, not retries (an invalid 2xx is not retried: MalformedSuccessIsInvalidResponse).
+        // With the default 10 s timeout and 2 retries, a slow first attempt on a loaded runner was retried (a timeout is, for a read), the
+        // second got the body, and Hits was 2 (C-256, run 46126642058 attempt 1, net10.0: the test took 10 s).
+        using var v = s.Client(o =>
+        {
+            o.MaxRetries = 0;
+            o.Timeout = TimeSpan.FromSeconds(60);
+        });
         var length = body.Length;
         var before = GC.GetTotalAllocatedBytes(true);
         var e = await Assert.ThrowsAsync<UnavailableException>(() => v.Credits.GetBalanceAsync("acme"));

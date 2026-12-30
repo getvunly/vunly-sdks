@@ -92,7 +92,7 @@ type Subscription struct {
 	CreatedAt   time.Time `json:"createdAt"`
 }
 
-// CustomerToken is a short-lived read token for ONE customer, for the usage widget in a browser. It is shown once; a
+// CustomerToken is a short-lived read token for ONE customer. It is shown once; a
 // browser may hold it, never an API key. Printing it shows only its id.
 type CustomerToken struct {
 	ID         string    `json:"id"`

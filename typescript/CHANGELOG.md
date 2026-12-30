@@ -2,6 +2,30 @@
 
 All notable changes to this package. Format: [Keep a Changelog](https://keepachangelog.com), versions follow [Semantic Versioning](https://semver.org) (before 1.0 a minor version may contain breaking changes, listed under "Breaking"). Sandbox only until a release says otherwise.
 
+## [0.2.0] - 2026-12-29
+
+First release to the npm registry. Changes since 0.1.1. Nothing is removed or renamed; the version is a minor one because the response
+unions gained values (while 0.x, a new value in `ErrorCode` or `BatchStatus` is a minor change).
+
+### Added
+
+- `BatchStatus` and the result of `usage.batcher().add()`: `idempotency_conflict`, an `id` already used for a different customer, meter or
+  quantity. Not recorded; use a new `id`.
+- `ErrorCode` value `customer_on_batch_route` (409): this customer's credits are spent on the batch route, so the single-event debit is
+  refused; `details.alternative` names the route to use.
+
+### Not in the public union
+
+- The two codes `subscription_ended` and `subscription_not_active` (409) are returned only to the Vunly console, never to an API key, so
+  they are not part of `ErrorCode`. They were never published in an earlier version of this package.
+- The code `plan_not_on_sale` (403) is returned only by the console's plan purchase routes (a session, never an API key), so it is not part
+  of `ErrorCode` either.
+
+### Not part of 0.2.0
+
+- Customer tokens (`customerTokens.create` and `revoke`, `getCustomerUsage` and the `CustomerUsage` type) are not part of 0.2.0: they are
+  absent from the published type declarations (`@internal`, `stripInternal`). They may return when the feature is offered.
+
 ## [0.1.1] - 2026-11-02
 
 Changes since 0.1.0 (nothing else changed in the code).

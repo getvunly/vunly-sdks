@@ -63,8 +63,6 @@ Asyncio: `from vunly import AsyncClient`, `async with AsyncClient(...) as vunly:
 | `plans.upsert(key, name, included_credits, meter, features)` | Define a plan                                                   |
 | `plans.subscribe(customer, plan)`                            | Put a customer on a plan                                        |
 | `plans.cancel(customer)`                                     | End the customer's plan                                         |
-| `customer_tokens.create(customer, ttl_seconds=None)`         | A read-only token for one customer's widget, 30 to 3600 s       |
-| `customer_tokens.revoke(id)`                                 | Revoke a token before it expires                                |
 
 ## Batches
 
@@ -187,7 +185,7 @@ python3 -m venv .venv
 
 Status: **Beta**. These are the limitations recorded for this SDK. A limitation does not mean the SDK is withdrawn; read it before you use the SDK.
 
-- Webhook endpoint management, the delivery log, recipes, activity, exports, credit packs and billing calls (diagnostics and reconciliation) are available through the REST API; this SDK does not wrap them. Changing a plan, cancelling a pending plan change and reading a customer's own usage with a customer token are not wrapped either.
+- Webhook endpoint management, the delivery log, recipes, activity, exports, credit packs and billing calls (diagnostics and reconciliation) are available through the REST API; this SDK does not wrap them. Changing a plan and cancelling a pending plan change are not wrapped either.
 - Proxy settings and custom certificate authorities are not verified.
 - Run on Linux only; Windows and macOS were not run.
 

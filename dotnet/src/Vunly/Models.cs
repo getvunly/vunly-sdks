@@ -134,7 +134,7 @@ public sealed record Subscription(
 }
 
 /// <summary>
-/// A short-lived read token for ONE customer, for the usage widget in a browser. It is shown once; a browser may hold it,
+/// A short-lived read token for ONE customer. It is shown once; a browser may hold it,
 /// never an API key. <see cref="ToString"/> does not print the token.
 /// </summary>
 public sealed record CustomerToken(string Id, string Token, string CustomerId, DateTimeOffset ExpiresAt)

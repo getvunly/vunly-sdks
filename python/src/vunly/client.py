@@ -421,7 +421,7 @@ class _CustomerTokens:
         self._c = c
 
     def create(self, customer: str, ttl_seconds: int | None = None) -> CustomerToken:
-        """A short-lived read token for ONE customer, for the usage widget in a browser. 30 to 3600 seconds."""
+        """A short-lived read token for ONE customer, 30 to 3600 seconds. Not part of the public API in 0.2.0."""
         return self._c._do(_core.customer_tokens_create(customer, ttl_seconds))
 
     def revoke(self, id: str) -> Raw:

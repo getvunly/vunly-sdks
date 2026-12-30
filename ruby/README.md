@@ -75,7 +75,7 @@ end
 | `credits.grant(id:, customer:, credits:, reason: nil)`    | Sandbox top-up, once per `id`                                      |
 | `credits.ledger / each_ledger_entry`                      | A customer's ledger, a page or lazily                              |
 | `plans.upsert_meter / upsert_plan / subscribe / cancel`   | Define a meter and a plan, put a customer on it, end it            |
-| `customer_tokens.create(customer, ttl: nil) / revoke(id)` | A read-only token for one customer's widget, 30 seconds to 1 hour  |
+| `customer_tokens.create(customer, ttl: nil) / revoke(id)` | A read-only token for one customer, 30 seconds to 1 hour           |
 | `plan_usage`                                              | The project's plan and this month's usage (limits are unconfirmed) |
 | `Vunly.verify_webhook(raw_body, header, secrets)`         | Check a webhook delivery against the raw body and the secret       |
 
@@ -178,5 +178,5 @@ Status: **Implemented**. These are the limitations recorded for this SDK. A limi
 - The gem name `vunly` is a placeholder and is not reserved on RubyGems; install it from a checkout, never `gem install vunly`.
 - Ruby 3.3 receives security fixes only until 2027-03-31; the floor moves to 3.4 then.
 - Only Rails 8.1.4 was run; Ruby 3.4 was not run.
-- Webhook endpoint management, the delivery log, recipes, activity, exports, credit packs and billing calls (diagnostics and reconciliation) are available through the REST API; this SDK does not wrap them. Changing a plan, cancelling a pending plan change, reading a customer's own usage with a customer token and the credits usage summary are not wrapped either.
+- Webhook endpoint management, the delivery log, recipes, activity, exports, credit packs and billing calls (diagnostics and reconciliation) are available through the REST API; this SDK does not wrap them. Changing a plan, cancelling a pending plan change and the credits usage summary are not wrapped either.
 - Run on Linux only; Windows and macOS were not run.

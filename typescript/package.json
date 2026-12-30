@@ -1,6 +1,6 @@
 {
   "name": "@vunly/sdk",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Minimal Vunly TypeScript client (fetch only, zero dependencies). Sandbox only.",
   "type": "module",
   "license": "Apache-2.0",

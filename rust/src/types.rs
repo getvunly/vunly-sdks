@@ -211,7 +211,7 @@ impl Subscription {
     }
 }
 
-/// A short-lived read token for ONE customer, for the usage widget in a browser. It is shown once; a browser may hold
+/// A short-lived read token for ONE customer. It is shown once; a browser may hold
 /// it, never an API key. `Debug` shows only its id; the secret is read with [`CustomerToken::token`].
 #[derive(Clone, PartialEq, Eq)]
 pub struct CustomerToken {

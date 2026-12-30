@@ -81,7 +81,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 | `credits().grant(GrantParams)`                            | Sandbox top-up, once per id                                          |
 | `credits().ledger / iter_ledger`                          | A customer's ledger, a page or lazily                                |
 | `plans().upsert_meter / upsert_plan / subscribe / cancel` | Define a meter and a plan, put a customer on it, end it              |
-| `customer_tokens().create / revoke`                       | A read-only token for one customer's widget, 30 seconds to 1 hour    |
+| `customer_tokens().create / revoke`                       | A read-only token for one customer, 30 seconds to 1 hour             |
 | `plan_usage()`                                            | The project's plan and this month's usage (limits are unconfirmed)   |
 | `verify_webhook(payload, header, secrets)`                | Check a webhook delivery against the raw body and the signing secret |
 
@@ -156,5 +156,5 @@ Status: **Implemented**. These are the limitations recorded for this SDK. A limi
 
 - At TRACE level the HTTP library (ureq-proto) prints the request, including the Authorization header. Do not enable TRACE logging.
 - Calls block the calling thread; there is no async API. Proxy and custom certificate authority options are not exposed.
-- Webhook endpoint management, the delivery log, recipes, activity, exports, credit packs and billing calls (diagnostics and reconciliation) are available through the REST API; this SDK does not wrap them. Changing a plan, cancelling a pending plan change, reading a customer's own usage with a customer token and the credits usage summary are not wrapped either.
+- Webhook endpoint management, the delivery log, recipes, activity, exports, credit packs and billing calls (diagnostics and reconciliation) are available through the REST API; this SDK does not wrap them. Changing a plan, cancelling a pending plan change and the credits usage summary are not wrapped either.
 - Run on Linux only; Windows and macOS were not run.
