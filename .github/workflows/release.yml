@@ -108,15 +108,17 @@ jobs:
             cat dist/SHA256SUMS
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
-      - name: npm publish --dry-run (no credential, nothing is uploaded)
-        run: |
-          env -u NODE_AUTH_TOKEN npm publish "dist/vunly-sdk-${{ steps.version.outputs.version }}.tgz" --dry-run --access public
+      # the files are uploaded BEFORE the npm dry-run, so the evidence (the files and SHA256SUMS) survives a later failure
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: release-files
           path: dist/
           if-no-files-found: error
           retention-days: 30
+      # "./dist/...": npm reads a bare `dist/x.tgz` as GitHub shorthand (owner/repo) and runs git ls-remote against it
+      - name: npm publish --dry-run (no credential, nothing is uploaded)
+        run: |
+          env -u NODE_AUTH_TOKEN npm publish "./dist/vunly-sdk-${{ steps.version.outputs.version }}.tgz" --dry-run --access public
 
   publish-npm:
     name: Publish @vunly/sdk to npm (trusted publishing)
@@ -152,7 +154,7 @@ jobs:
           [ "$PRERELEASE" = "true" ] && tag=next
           # No NODE_AUTH_TOKEN: the registry trusts this repository, this workflow file and the `release` environment.
           unset NODE_AUTH_TOKEN
-          npm publish "dist/vunly-sdk-${VERSION}.tgz" --access public --provenance --tag "$tag"
+          npm publish "./dist/vunly-sdk-${VERSION}.tgz" --access public --provenance --tag "$tag"
 
   publish-pypi:
     name: Publish vunly to PyPI (trusted publishing)
