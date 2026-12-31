@@ -19,7 +19,7 @@ Each SDK is written for the Vunly sandbox API. No real payments are made.
 | [PHP](php/README.md) | Implemented | PHP 8.2 to 8.5 | [4 listed](php/README.md#known-limitations) |
 | [Ruby](ruby/README.md) | Implemented | Ruby 3.3 and 4.0 | [5 listed](ruby/README.md#known-limitations) |
 
-**Implemented** means the SDK works, has tests and passes our own checks. **Beta** means the same, plus a public way to get it (this repository), a documented install and a test you can run from this repository alone. None of these libraries is published to a package registry. Install each one from this repository, as its own README describes.
+**Implemented** means the SDK works, has tests and passes our own checks. **Beta** means the same, plus a public way to get it (this repository), a documented install and a test you can run from this repository alone. The TypeScript and Python SDKs are published: `npm install @vunly/sdk` from npm and `pip install vunly` from PyPI. The other six libraries are not published to a package registry: install each one from this repository, as its own README describes.
 
 ## Install and test
 

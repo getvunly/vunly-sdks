@@ -5,23 +5,15 @@ no real payments.
 
 ## Install
 
-**Install TypeScript from this repository.** The repository is public, packages are not published to registries. Clone the repository, then follow the steps below from the `typescript/` folder. They were run from a fresh clone on Node 22.
+**Install TypeScript from npm.** The tests of this SDK also run from a clone of this repository (see "Run the tests" in the root README). They were run from a fresh clone on Node 22.
 
 ```sh
-cd typescript
-npm install          # the development tools only (TypeScript); the SDK has no dependencies
-npm run pack:local   # builds the package and prints the path of out/vunly-sdk-<version>.tgz
+npm install @vunly/sdk
 ```
 
-Then, in your own project, install the file by its path:
+Published on npm as `@vunly/sdk`.
 
-```sh
-npm install /path/to/vunly-sdks/typescript/out/vunly-sdk-<version>.tgz
-```
-
-This library is not published to a package registry, so there is no registry command.
-
-The package is ESM only: use `import`, not `require`. Run the tests of this SDK with `npm test` in the `typescript/` folder (Node 22 or newer; no network and no key are needed).
+The package is ESM only: use `import`, not `require`. Run the tests of this SDK from a clone of this repository with `npm test` in the `typescript/` folder (Node 22 or newer; no network and no key are needed).
 
 ## Command line
 

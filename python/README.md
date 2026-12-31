@@ -4,17 +4,16 @@ Python client for the Vunly sandbox API: record usage, check entitlements, grant
 
 ## Install
 
-**Install Python from this repository.** The repository is public, packages are not published to registries. Clone the repository, then follow the steps below from the `python/` folder. They were run from a fresh clone on Python 3.12.
+**Install Python from PyPI.** The tests of this SDK also run from a clone of this repository (see "Run the tests" in the root README). They were run from a fresh clone on Python 3.12.
 
 ```sh
-cd python
 python3 -m venv .venv && . .venv/bin/activate   # optional, but keeps your system Python clean
-pip install .                                   # pip fetches httpx, the one dependency
+pip install vunly                               # pip fetches httpx, the one dependency
 ```
 
-This library is not published to a package registry, so there is no registry command.
+Published on PyPI as `vunly`.
 
-`pip` builds the package from the folder with `setuptools`, so it needs access to a Python package index for `httpx` and the build tool; the `vunly` package itself comes from the clone.
+Requires Python 3.10 or newer (3.10 to 3.13 are listed as supported).
 
 ## Use
 
